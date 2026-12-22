@@ -17,15 +17,15 @@
  * - any OpenAI-compatible endpoint → **tokens** (input + output, as reported by
  *   the provider, or estimated locally when the provider omits usage).
  *
- * ## Why the Cloudflare budget is 6000 neurons
+ * ## Why the Cloudflare budget is 6200 neurons
  *
  * A free Workers AI account gets 10,000 neurons/day, shared by every Worker on
- * that account. This game takes 6000 of it: a full run is ≈55 turns (the level
- * path ends at 渡劫期大圆满, so the 100-turn cap is never reached in normal play)
- * and costs ≈2571 neurons with a 15-exchange replay window, so the day's budget
- * covers a complete playthrough plus room for a second player, a retry after a
- * dropped reply, and the odd longer turn. The remaining 4000 neurons stay
- * available to the account owner's other Workers.
+ * that account. This game takes 6200 of it. With the default GLM-4.7-Flash
+ * replacement a full run is ≈55 turns (the level path ends at 渡劫期大圆满, so
+ * the 100-turn cap is never reached in normal play) and costs ≈3061 neurons
+ * with a 15-exchange replay window. Two playthroughs (≈6121) fit in the day's
+ * budget. The remaining 3800 neurons stay available to the account owner's
+ * other Workers.
  *
  * ## Why the replay window is 15 exchanges
  *
@@ -33,8 +33,8 @@
  * Measured per turn: the system prompt (persona + world bible + runtime
  * contract) is ≈4930 tokens, the per-turn director block ≈341 tokens, each
  * reply ≈229 chars (≈174 tokens), each output ≈394 tokens. With a 15-exchange
- * window the steady state is ≈48 neurons/turn, and a full ≈55-turn run totals
- * ≈2571 neurons.
+ * window the steady state is ≈58 neurons/turn, and a full ≈55-turn run totals
+ * ≈3061 neurons.
  *
  * The token budget is the safety cap: the window never exceeds it, and the
  * system prompt is subtracted first so that an over-long input can never push
@@ -42,7 +42,7 @@
  */
 
 /** Site-wide daily experience budget for Workers AI, in neurons. */
-export const GAME_NEURON_DAILY_BUDGET = 6000;
+export const GAME_NEURON_DAILY_BUDGET = 6200;
 
 /** Site-wide daily experience budget for OpenAI-compatible providers, in tokens. */
 export const GAME_TOKEN_DAILY_BUDGET = 600_000;
@@ -53,11 +53,12 @@ export const GAME_MAX_TOKENS = 900;
 /**
  * Context window used to size the replay budget (tokens).
  *
- * 32768 is the window of the default Workers AI model. It is also a safe floor
- * for every provider this game is likely to be pointed at, and the 15-exchange
- * window (≈5k tokens) is far below it either way.
+ * 131072 is the context window of the default GLM-4.7-Flash model. The
+ * 15-exchange window (≈8k tokens) is far below it either way. Keeping the
+ * token cap conservative also protects when LLM_MODEL points at a smaller
+ * provider.
  */
-export const GAME_CONTEXT_TOKENS = 32_768;
+export const GAME_CONTEXT_TOKENS = 131_072;
 
 /**
  * Safety margin for chat-template overhead and token estimation error (tokens).
@@ -85,14 +86,16 @@ export const GAME_MESSAGE_MAX_CHARS = 4000;
 /**
  * Default Workers AI model.
  *
- * Must be available on the Workers Free plan. `deepseek-*` and `gpt-oss-*`
- * currently answer `5035 Model is not available on the Workers Free plan`.
+ * Must be available on the Workers Free plan. The previous default
+ * `@cf/qwen/qwen3-30b-a3b-fp8` was retired on 2026-11-20 (error 5028);
+ * GLM-4.7-Flash is the cheaper current multilingual dialogue model and fits
+ * the neuron budget below.
  *
- * Note: Qwen tends to number choices `1./2./3.` instead of `A./B./C.`; the
+ * Note: models can number choices `1./2./3.` instead of `A./B./C.`; the
  * frontend only accepts `^[A-C]\.`, so the prompt keeps an explicit
  * "must start with the capital letters A. B. C." constraint.
  */
-export const GAME_MODEL = '@cf/qwen/qwen3-30b-a3b-fp8';
+export const GAME_MODEL = '@cf/zai-org/glm-4.7-flash';
 
 /** Default model for OpenAI-compatible endpoints when `LLM_MODEL` is unset. */
 export const GAME_DEFAULT_OPENAI_MODEL = 'gpt-4o-mini';
@@ -107,9 +110,9 @@ export const GAME_DEFAULT_OPENAI_MODEL = 'gpt-4o-mini';
  * quota was already exhausted — that breaks every other Worker on the account.
  */
 export const NEURON_RATES: Record<string, { input: number; output: number }> = {
-  '@cf/qwen/qwen3-30b-a3b-fp8': { input: 4625, output: 30475 },
-  '@cf/meta/llama-3.1-8b-instruct-fp8': { input: 13778, output: 26128 },
-  '@cf/meta/llama-3.2-3b-instruct': { input: 4625, output: 30475 }
+  '@cf/zai-org/glm-4.7-flash': { input: 5500, output: 36400 },
+  '@cf/google/gemma-4-26b-a4b-it': { input: 9091, output: 27273 },
+  '@cf/qwen/qwen3.8-27b': { input: 40909, output: 290909 }
 };
 
 /** Most expensive known rate; used as the fallback for unknown model ids. */

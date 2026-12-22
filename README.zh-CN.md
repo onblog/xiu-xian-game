@@ -123,7 +123,7 @@ npx wrangler dev --var GAME_STUB:1
 
 | Provider | 选择条件 | 默认模型 | 计费单位 |
 | --- | --- | --- | --- |
-| Cloudflare Workers AI | 有 `AI` 绑定（默认） | `@cf/qwen/qwen3-30b-a3b-fp8` | 神经元 |
+| Cloudflare Workers AI | 有 `AI` 绑定（默认） | `@cf/zai-org/glm-4.7-flash` | 神经元 |
 | OpenAI 兼容 | 设置了 `LLM_BASE_URL` | `gpt-4o-mini` | token |
 
 完整变量表与示例见 [`docs/zh-CN/configuration.md`](docs/zh-CN/configuration.md)：
@@ -158,7 +158,7 @@ npx wrangler deploy
 
 | Provider | 每日额度 | 为什么是这个数 |
 | --- | --- | --- |
-| Workers AI | **6,000 神经元** | 15 轮回放窗口下，完整一局（约 55 轮）约 2,571 神经元，一天够玩两局；免费账号 10,000/天仍留 4,000 给其他 Worker |
+| Workers AI | **6,200 神经元** | 15 轮回放窗口下，完整一局（约 55 轮）约 3,061 神经元，一天够玩两局；免费账号 10,000/天仍留 3,800 给其他 Worker |
 | OpenAI 兼容 | **600,000 token** | 完整一局约 435k token，剩余留给更长的回复 |
 
 额度用尽后接口回 HTTP 503 与一句可读的原因；账本 7 天后自行过期。单位跟随 Provider，
@@ -167,7 +167,7 @@ npx wrangler deploy
 > ⚠️ **KV 是最终一致的。** 没有原子自增，并发请求可能少量超额。这是「不为一局小游戏引入
 > D1 或 Durable Object」的有意代价。需要硬上限，就把 `server/quota.ts` 换成 Durable Object。
 
-为什么是 15 轮：每回合都要重读回放窗口，窗口就是成本旋钮。15 轮时稳态每回合约 48 神经元，
+为什么是 15 轮：每回合都要重读回放窗口，窗口就是成本旋钮。15 轮时稳态每回合约 58 神经元，
 完整一局仍能在一天额度内玩完。
 
 ## 剧情主线与世界观

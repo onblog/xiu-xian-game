@@ -137,7 +137,7 @@ Cloudflare's edge with the real bindings (this writes to the real KV namespace).
 
 | Provider | Selected by | Default model | Unit |
 | --- | --- | --- | --- |
-| Cloudflare Workers AI | the `AI` binding (default) | `@cf/qwen/qwen3-30b-a3b-fp8` | neurons |
+| Cloudflare Workers AI | the `AI` binding (default) | `@cf/zai-org/glm-4.7-flash` | neurons |
 | OpenAI-compatible | `LLM_BASE_URL` | `gpt-4o-mini` | tokens |
 
 Environment variables (see [`docs/en/configuration.md`](docs/en/configuration.md)
@@ -174,7 +174,7 @@ The only cost control in the project. It is **site-wide**, not per visitor:
 
 | Provider | Daily budget | Why this number |
 | --- | --- | --- |
-| Workers AI | **6,000 neurons** | a full ≈55-turn run costs ≈2,571 neurons with a 15-exchange window — enough for two playthroughs a day out of a 10,000/day free account allowance |
+| Workers AI | **6,200 neurons** | a full ≈55-turn run costs ≈3,061 neurons with a 15-exchange window — enough for two playthroughs a day, leaving 3,800 of the 10,000/day free account allowance for other Workers |
 | OpenAI-compatible | **600,000 tokens** | a full run is ≈435k tokens; the rest is slack for longer replies |
 
 A request is rejected with HTTP 503 and a readable message once the day's budget
@@ -187,7 +187,7 @@ provider, so switching models mid-day does not corrupt the counter.
 > hard cap, replace `server/quota.ts` with a Durable Object.
 
 Why 15 exchanges: every turn re-reads the replay window, so the window is the
-cost knob. At 15 exchanges a steady-state turn costs ≈48 neurons; a complete run
+cost knob. At 15 exchanges a steady-state turn costs ≈58 neurons; a complete run
 still fits in one day's budget.
 
 ## Story arc and world

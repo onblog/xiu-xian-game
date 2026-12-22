@@ -317,9 +317,9 @@ section('Request validation and replay trimming');
 
 section('One gate only: the site-wide daily experience budget');
 {
-  const qwen = NEURON_RATES[GAME_MODEL];
-  check('the default model has a registered rate', qwen !== undefined, true);
-  check('output costs 6.6× input', Math.round((qwen!.output / qwen!.input) * 10) / 10, 6.6);
+  const rate = NEURON_RATES[GAME_MODEL];
+  check('the default model has a registered rate', rate !== undefined, true);
+  check('output costs 6.6× input', Math.round((rate!.output / rate!.input) * 10) / 10, 6.6);
 
   // Measured: persona + bible + runtime contract ≈4,930 tokens, the per-turn
   // director block ≈341 tokens, each reply ≈174 tokens, each output ≈394 tokens.
@@ -330,14 +330,14 @@ section('One gate only: the site-wide daily experience budget');
   const promptTokens = estimateTokens(GAME_FULL_PROMPT) + directorTokens;
   const firstTurn = estimateNeurons(GAME_MODEL, promptTokens, 394);
   const steadyTurn = estimateNeurons(GAME_MODEL, promptTokens + GAME_HISTORY_MAX_EXCHANGES * 174, 394);
-  check('turn 1 ≈ 36 neurons', Math.round(firstTurn), 36);
-  check(`steady turn ≈ 49 neurons (${GAME_HISTORY_MAX_EXCHANGES}-exchange window)`, Math.round(steadyTurn), 48);
+  check('turn 1 ≈ 43 neurons', Math.round(firstTurn), 43);
+  check(`steady turn ≈ 58 neurons (${GAME_HISTORY_MAX_EXCHANGES}-exchange window)`, Math.round(steadyTurn), 58);
 
   check('neuron budget stays inside the 4000–8000 range', GAME_NEURON_DAILY_BUDGET >= 4000 && GAME_NEURON_DAILY_BUDGET <= 8000, true);
-  check('neuron budget is the documented 6000', GAME_NEURON_DAILY_BUDGET, 6000);
-  check('the budget leaves 4000 neurons for other Workers', 10000 - GAME_NEURON_DAILY_BUDGET, 4000);
+  check('neuron budget is the documented 6200', GAME_NEURON_DAILY_BUDGET, 6200);
+  check('the budget leaves 3800 neurons for other Workers', 10000 - GAME_NEURON_DAILY_BUDGET, 3800);
   check('token budget is the documented 600000', GAME_TOKEN_DAILY_BUDGET, 600_000);
-  check('budget unit mapping', [dailyBudgetFor('neurons'), dailyBudgetFor('tokens')], [6000, 600_000]);
+  check('budget unit mapping', [dailyBudgetFor('neurons'), dailyBudgetFor('tokens')], [6200, 600_000]);
   check('quota key shape (shared namespace, project prefix)', quotaKey('neurons', '2026-01-02'), 'xiuxian:quota:neurons:2026-01-02');
 
   /*
@@ -363,8 +363,8 @@ section('One gate only: the site-wide daily experience budget');
     const hist = Math.min(n - 1, GAME_HISTORY_MAX_EXCHANGES) * 174;
     spent += estimateNeurons(GAME_MODEL, promptTokens + hist, 394);
   }
-  check('a full run costs ≈2571 neurons', Math.round(spent), 2571);
-  check('a full run fits in 43% of the daily budget', spent <= GAME_NEURON_DAILY_BUDGET * 0.43, true);
+  check('a full run costs ≈3061 neurons', Math.round(spent), 3061);
+  check('a full run fits in half of the daily budget', spent <= GAME_NEURON_DAILY_BUDGET * 0.5, true);
   check('two playthroughs fit in one day', spent * 2 <= GAME_NEURON_DAILY_BUDGET, true);
 
   // Token side: a full run must fit the OpenAI-compatible budget too.
@@ -393,7 +393,7 @@ section('One gate only: the site-wide daily experience budget');
 
 section('Replay window: as much recent history as the model window allows');
 {
-  check('context window is 32768', GAME_CONTEXT_TOKENS, 32768);
+  check('context window is 131072', GAME_CONTEXT_TOKENS, 131_072);
   check('replay window is 15 exchanges', GAME_HISTORY_MAX_EXCHANGES, 15);
 
   const budget = historyBudgetTokens();
@@ -434,8 +434,8 @@ section('Providers: Workers AI by default, OpenAI-compatible on demand');
   check('AI binding → cloudflare', cf.ok && cf.provider.kind, 'cloudflare');
   check('cloudflare uses the default model', cf.ok && cf.provider.model, GAME_MODEL);
 
-  const cfModel = resolveProvider({ AI: {} as never, LLM_MODEL: '@cf/meta/llama-3.2-3b-instruct' });
-  check('LLM_MODEL overrides the Cloudflare model', cfModel.ok && cfModel.provider.model, '@cf/meta/llama-3.2-3b-instruct');
+  const cfModel = resolveProvider({ AI: {} as never, LLM_MODEL: '@cf/google/gemma-4-26b-a4b-it' });
+  check('LLM_MODEL overrides the Cloudflare model', cfModel.ok && cfModel.provider.model, '@cf/google/gemma-4-26b-a4b-it');
 
   const openai = resolveProvider({ LLM_BASE_URL: 'https://api.example.com/v1' });
   check('LLM_BASE_URL alone → openai', openai.ok && openai.provider.kind, 'openai');

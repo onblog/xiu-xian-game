@@ -119,11 +119,12 @@ export const resolveProvider = (env: ProviderEnv): ProviderResolution => {
  * Text extraction: Workers AI answers with `response`, OpenAI with `choices`.
  *
  * A reasoning model can answer in the reasoning channel instead of `content`.
- * Measured on `@cf/qwen/qwen3-30b-a3b-fp8`: with `enable_thinking: false` the
- * deployment returns `content: null` and the prose in `reasoning` /
- * `reasoning_content`. A *truncated* generation (`finish_reason: "length"`) is
- * deliberately not salvaged — that reasoning is a half-finished thought, and the
- * caller's empty-reply path is the honest outcome.
+ * The supported Workers AI chat models return clean `content` when thinking is
+ * disabled; without that flag the model can spend the shared output budget in
+ * `reasoning` / `reasoning_content`. A *truncated* generation
+ * (`finish_reason: "length"`) is deliberately not salvaged — that reasoning is
+ * a half-finished thought, and the caller's empty-reply path is the honest
+ * outcome.
  */
 export const extractText = (payload: unknown): string => {
   if (payload === null || payload === undefined) return '';
@@ -224,11 +225,9 @@ export const chatCompletion = async (env: ProviderEnv, provider: Provider, reque
       // Narrative prose needs no chain of thought, and a reasoning model spends
       // the shared `max_tokens` budget on it first: when thinking overruns, the
       // model has "answered" but `content` comes back empty and the turn fails.
-      // Measured on `@cf/qwen/qwen3-30b-a3b-fp8` with a 900-token budget — the
-      // same reply cost 481 completion tokens / 15.0 neurons / 2.9 s with
-      // thinking and 138 / 4.6 / 1.2 s without. Scoped to Qwen3 because the
-      // template kwarg is model-specific.
-      ...(/^@cf\/qwen\/qwen3/i.test(provider.model)
+      // These current Workers AI chat models accept the template-level
+      // `enable_thinking` switch (verified against their model schemas).
+      ...(/^@cf\/(?:qwen\/qwen3|zai-org\/glm-4\.7-flash|google\/gemma-4-26b-a4b-it)/i.test(provider.model)
         ? { chat_template_kwargs: { enable_thinking: false } }
         : {})
     } as never);

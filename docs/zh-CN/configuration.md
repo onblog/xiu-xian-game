@@ -7,7 +7,7 @@ Provider，前端与游戏逻辑都不需要改动即可换模型。
 
 | Provider | 选择条件 | 默认模型 | 计费单位 |
 | --- | --- | --- | --- |
-| Cloudflare Workers AI | 未设置 `LLM_PROVIDER` 且未设置 `LLM_BASE_URL`，或 `LLM_PROVIDER=cloudflare` | `@cf/qwen/qwen3-30b-a3b-fp8` | 神经元 |
+| Cloudflare Workers AI | 未设置 `LLM_PROVIDER` 且未设置 `LLM_BASE_URL`，或 `LLM_PROVIDER=cloudflare` | `@cf/zai-org/glm-4.7-flash` | 神经元 |
 | OpenAI 兼容协议 | 设置了 `LLM_BASE_URL`，或 `LLM_PROVIDER=openai` | `gpt-4o-mini` | token |
 
 OpenAI 兼容路径就是一个普通的 `POST {LLM_BASE_URL}/chat/completions` JSON

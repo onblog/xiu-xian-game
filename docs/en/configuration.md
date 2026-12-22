@@ -8,7 +8,7 @@ not change when you swap models.
 
 | Provider | Selected when | Default model | Billing unit |
 | --- | --- | --- | --- |
-| Cloudflare Workers AI | `LLM_PROVIDER` is unset and no `LLM_BASE_URL` is set, or `LLM_PROVIDER=cloudflare` | `@cf/qwen/qwen3-30b-a3b-fp8` | neurons |
+| Cloudflare Workers AI | `LLM_PROVIDER` is unset and no `LLM_BASE_URL` is set, or `LLM_PROVIDER=cloudflare` | `@cf/zai-org/glm-4.7-flash` | neurons |
 | OpenAI-compatible | `LLM_BASE_URL` is set, or `LLM_PROVIDER=openai` | `gpt-4o-mini` | tokens |
 
 The OpenAI-compatible path is a plain `POST {LLM_BASE_URL}/chat/completions`
